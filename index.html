@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Cookie&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Dosis:wght@200..800&family=Estonia&family=GFS+Didot&family=M+PLUS+Rounded+1c&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eatinder</title>
+
+<style>
+body{
+  margin:0;
+  font-family:"Cinzel", serif;
+  background:#D0DEEC;
+  overflow:hidden;
+}
+
+.page{
+  position:absolute;
+  width:100%;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  opacity:0;
+  transform:translateY(20px);
+  pointer-events:none;
+  transition:0.6s ease;
+}
+
+.page.active{
+  opacity:1;
+  transform:translateY(0);
+  pointer-events:auto;
+}
+
+h1{color:#445fa5;
+   font-size: 50px;
+}
+
+.btn{
+  padding:12px 28px;
+  border:none;
+  text-align: center;
+  border-radius:30px;
+  background:#4E7BAB;
+  color:white;
+  cursor:pointer;
+  margin-top:20px;
+  font-size:16px;
+  font-size: 20px;
+  font-family: "GFS Didot", serif;
+  letter-spacing: 0.8px;
+}
+
+p{ 
+  font-family:"Josefin Sans", sans-serif;
+}
+
+.tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:5px;
+  margin-bottom: 10px;
+  max-width:320px;
+  justify-content:center;
+}
+
+.tag{
+  padding:8px 14px;
+  border-radius:40px;
+  font-family:"Josefin Sans", sans-serif;
+  border:1px solid#445fa5;
+  cursor:pointer;
+  font-size:18px;
+  background:white;
+  transition:0.2s;
+}
+
+.tag.selected{
+  background:#99abd6;
+  color:white;
+}
+
+.swipe-container{
+  position:relative;
+  width:320px;
+  height:460px;
+  margin-top:-40px;
+}
+
+
+.card{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:#c1cedc;
+  border-radius:20px;
+  box-shadow:0 20px 50px #4E7BAB;
+  overflow:hidden;
+  transition:0.3s;
+}
+
+.card img{
+  width:100%;
+  height:55%;
+  object-fit:cover;
+  filter:blur(8px);
+  transition:0.5s;
+}
+
+.card.revealed img{
+  filter:none;
+}
+
+.card-content{
+  padding:15px;
+  color: #2c3e66;
+  font-family: 'Times New Roman', Times, serif;
+  
+}
+
+.match-highlight{
+  color:#4E7BAB;
+  font-weight:bold;
+}
+
+.actions{
+  display:flex;
+  justify-content:center;
+  gap:18px;
+  margin-top:12px;  
+}
+
+.circle{
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  font-size:22px;
+  margin-top: 20px;
+  transition:0.2s;
+}
+
+.circle:hover{transform:scale(1.05);}
+
+.reject{background:#c0e2ff;color:#4c538a;
+        text-align: center;
+       }
+.like{background:#4E7BAB;color:white;
+      text-align: center;
+    }
+
+.trust-panel{
+  font-family: 'Courier New', Courier, monospace;
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  background:rgb(174, 192, 203);
+  padding:15px;
+  color: #314ba1;
+  box-sizing:border-box;
+}
+
+
+.unlock-btn{
+  width:100%;
+  padding:10px;
+  border:none;
+  background:#506280;
+  color:white;
+  font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+  border-radius:10px;
+  cursor:pointer;
+  margin-top:8px;
+}
+
+.request-box{
+  background:rgb(88, 116, 147);
+  padding:25px;
+  border-radius:20px;
+  text-align:center;
+  width:300px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.btns{
+  display:flex;
+  gap:10px;
+  margin-top:15px;
+  justify-content: center;  
+  align-items: center;    
+}
+
+.accept{background:#7588a9;color:white;}
+.reject{background:#eee;color:#7588a9;}
+
+.chat{
+  width:320px;
+  position:relative;
+}
+
+.chat-box{
+  height:300px;
+  background: rgb(116, 139, 175);
+  background-image: url('Images/Chatbox.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center bottom 10px;
+  border-radius:15px;
+  padding:10px;
+  overflow:auto;
+  margin-bottom:10px;
+}
+
+.chat-box p{
+  margin:8px 0;
+}
+
+#msg{
+  width:calc(70% - 12px);
+  font-family: 'Times New Roman', Times, serif;
+  padding:10px;
+  border:1px solid #ddd;
+  border-radius:20px;
+  outline:none;
+}
+
+.send{
+  padding:10px 20px;
+  background:#344074;
+  font-family: 'Courier New', Courier, monospace;
+  color:rgb(184, 230, 250);
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+  margin-left:8px;
+}
+.request-box img{
+  width: 80px;           
+  height: auto;         
+  margin: 10px 0;        
+  display: block;        
+  margin-left: auto;     
+  margin-right: auto;
+}
+.scroll-container{
+  width:100%;
+  height:100vh;
+  overflow-y:scroll;
+  scroll-snap-type:y mandatory;
+}
+
+
+.block{
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+
+  opacity:0;
+  transform:translateY(60px);
+  transition:0.8s ease;
+
+  scroll-snap-align:start;
+}
+
+.block.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.block h1{
+  font-size:40px;
+  color:#445fa5;
+}
+
+.block p{
+  font-size:18px;
+  color:#2c3e66;
+  margin-top:10px;
+}
+
+h3{color:#314ba1;
+  font-size: 25px;
+}
+
+h4{color:#3e5ab6;
+  font-family: 'Courier New', Courier, monospace;
+  margin-top: -15px;
+  font-size: 15px;
+}
+
+.scroll-arrow{
+  margin-top:30px;
+  width:12px;
+  height:12px;
+  border-right:2px solid #4E7BAB;
+  border-bottom:2px solid #4E7BAB;
+  transform:rotate(45deg);
+}
+
+.page:not(#landing) {
+  background-image: url('Images/background.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.post-actions{
+  margin-top:18px;
+  display:flex;
+  flex-direction:row;
+  gap:10px;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:nowrap;
+}
+
+.action-btn{
+  margin-top: 20px;
+  padding:10px;
+  border:none;
+  border-radius:25px;
+  font-family:'Courier New', Courier, monospace;
+  font-size: 13px;
+  cursor:pointer;
+  background:#d6e2f2;
+  color:#314ba1;
+  transition:0.2s;
+}
+
+.action-btn:hover{
+  transform:scale(1.03);
+}
+
+.action-btn.primary{
+  background:#4E7BAB;
+  color:white;
+}
+
+.block-link{
+  margin-top: 20px;
+  padding:10px;
+  border:none;
+  border-radius:25px;
+  font-family:'Courier New', Courier, monospace;
+  font-size:13px;
+  cursor:pointer;
+  background:#344074;
+  color:rgb(184, 230, 250);
+  transition:0.2s;
+}
+
+.block-link:hover{
+  transform:scale(1.03);
+}
+
+.feedback-box{
+  text-align:center;
+  animation:fadeIn 0.4s ease;
+}
+
+#feedbackTitle{
+  font-size:40px;
+  color:#4E7BAB;
+}
+
+#feedbackText{
+  font-size:18px;
+  color:#2c3e66;
+  margin-top:10px;
+}
+
+@keyframes fadeIn{
+  from{ opacity:0; transform:translateY(20px);}
+  to{ opacity:1; transform:translateY(0);}
+}
+
+.chat-actions{
+  margin-top:12px;
+  display:flex;
+  justify-content:center;
+  flex-direction:column;  
+  align-items:center;     
+  gap:6px;
+}
+
+.chat-actions .action-btn{
+  background:#cfdcf0;
+  color:#2c3e66;
+  font-size:13px;
+  padding:8px 14px;
+}
+
+.nav-back{
+  position:fixed;
+  top:20px;
+  left:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  z-index:999;
+}
+
+.nav-icon{
+  width:48px;
+  height:48px;
+  transition:0.3s ease;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,0.15));
+}
+
+.nav-tooltip{
+  position:absolute;
+  left:60px;
+  top:50%;
+  transform:translateY(-50%) translateX(-10px);
+  color:#34567b;
+  padding:6px 10px;
+  border-radius:12px;
+  font-size:13px;
+  font-family:'Courier New', monospace;
+  opacity:0;
+  pointer-events:none;
+  transition:0.25s ease;
+  white-space:nowrap;
+}
+
+.nav-back:hover .nav-tooltip{
+  opacity:1;
+  transform:translateY(-50%) translateX(0);
+}
+
+.nav-back:hover .nav-icon{
+  transform:scale(1.1) rotate(-5deg);
+}
+
+</style>
+</head>
+
+<body>
+
+
+<div class="page active" id="landing">
+  <h1>Eatinder</h1>
+  <img src="Images/landing page.png" alt="">
+<button class="btn" onclick="go('onboarding')">Start</button>
+</div>
+
+<div class="page" id="onboarding">
+
+  <div class="scroll-container">
+
+    <section class="block">
+      <h1>How Eatinder Works</h1>
+      <p>Here's what you can expect from us during this journey and find friends through shared taste</p>
+      <div class="scroll-arrow"></div>
+    </section>
+
+    <section class="block">
+      <h1>Match Beyond Swiping</h1>
+      <p>We match based on food preferences and personality</p>
+    </section>
+
+    <section class="block">
+      <h1>From Match to Meal</h1>
+      <p>We aim to provide smooth matching experience to help you find the one</p>
+      <p>If you find the perfect match, you can dine again with them easily just by clicking</p>
+      <p>Or you can add your perfect match to the prioritize list as a close eater</p>
+      <p>If you encouraged awful experience, you can block the user</p>
+    </section>
+
+    <section class="block">
+      <h1>Trust & Safety</h1>
+      <p>ID verified users only</p>
+      <p>Please be respectful to the eaters</p>
+      <p>We put your feelings at the first place</p>
+      <p>Screenshots are not encouraged</p>
+    </section>
+    <section class="block">
+      <button class="btn" onclick="go('quiz')">Get Started</button>
+    </section>
+
+  </div>
+
+</div>
+
+
+<div class="page" id="quiz">
+  <h3>Select cuisines</h3>
+  <h4>(Feel free to choose more than 1)</h4>
+  <div class="tags" id="tagContainer"></div>
+
+  <h3>MBTI</h3>
+  <div class="tags" id="intentContainer"></div>
+
+  <button class="btn" onclick="startMatch()">Continue</button>
+</div>
+
+<div class="page" id="swipe">
+
+ <div class="swipe-container" id="swipeArea"></div>
+
+<div class="actions">
+  <div class="circle reject" onclick="swipe(false)">✕</div>
+  <div class="circle like" onclick="swipe(true)">❤</div>
+</div>
+</div>
+
+<div class="page" id="match">
+  <div class="card" id="matchCard">
+    <img id="matchImg">
+    <div class="card-content">
+      <h2 id="matchName"></h2>
+      <p id="matchBio">Bio locked</p>
+    </div>
+    <div class="trust-panel">
+      <p id="trustText">Trust Locked</p>
+      <button class="unlock-btn" onclick="unlockTrust()">Unlock Profile</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="request">
+  <div class="request-box">
+    <h3 id="reqName"></h3>
+    <p>wants to chat with you</p>
+    <img src="Images/Accept.png" alt="">
+    <div class="btns">
+      <button class="btn accept" onclick="acceptChat()">Accept</button>
+      <button class="btn reject" onclick="reject()">Reject</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="chat">
+  <div class="chat">
+    <h3 id="chatName"></h3>
+
+    <div class="chat-box" id="chatBox"></div>
+
+    <input type="text" id="msg" placeholder="Type a message...">
+    <button class="send" onclick="sendMsg()">Send</button>
+  </div>
+
+<div class="nav-back" onclick="backToSwipe()">
+  <img src="Images/Cabinet.png" class="nav-icon" />
+  <div class="nav-tooltip">Back to Swipe</div>
+</div>
+
+  <div class="post-actions">
+    <button class="action-btn primary" onclick="prioritizeUser()">Prioritize Dining</button>
+    <button class="action-btn" onclick="dineAgain()">Dine Again</button>
+    <button class="block-link" onclick="blockUser()">Block</button>
+  </div>
+</div>
+    <div class="page" id="feedback">
+
+  <div class="feedback-box">
+    <h1 id="feedbackTitle"></h1>
+    <p id="feedbackText"></p>
+  </div>
+</div>
+
+<script>
+let priorityList = [];
+let historyList = [];
+let blockedList = [];
+
+function showFeedback(title, text, returnPage="chat"){
+  document.querySelectorAll('.page')
+    .forEach(p => p.classList.remove('active'));
+
+  document.getElementById('feedback').classList.add('active');
+
+  document.getElementById('feedbackTitle').innerText = title;
+  document.getElementById('feedbackText').innerText = text;
+
+  setTimeout(()=>{
+    go(returnPage);
+  }, 1200);
+}
+
+function prioritizeUser(){
+  if(!currentPerson) return;
+
+  priorityList.push({
+    name: currentPerson.name,
+    score: currentPerson.matchScore || 0
+  });
+
+  priorityList.sort((a,b)=> b.score - a.score);
+
+  showFeedback(
+    "Prioritized",
+    currentPerson.name + " moved to top dining priority",
+    "chat"
+  );
+}
+
+function blockUser(){
+  if(!currentPerson) return;
+
+  blockedList.push(currentPerson.name);
+
+  alert(currentPerson.name + " has been blocked 🚫");
+
+  currentIndex++;
+  createCard();
+  go('swipe');
+}
+
+function dineAgain(){
+  if(!currentPerson) return;
+
+  historyList.push(currentPerson.name);
+
+  showFeedback(
+    "Saved",
+    "You can dine again with " + currentPerson.name,
+    "chat"
+  );
+}
+
+function backToSwipe(){
+  go('swipe');
+}
+
+const blocks = document.querySelectorAll('.block');
+
+function revealOnScroll(){
+  blocks.forEach(block=>{
+    let rect = block.getBoundingClientRect();
+
+    if(rect.top < window.innerHeight - 100){
+      block.classList.add('show');
+    }
+  });
+}
+
+document.querySelector('.scroll-container')
+  .addEventListener('scroll', revealOnScroll);
+
+setTimeout(revealOnScroll, 300);
+function go(id){
+  document.querySelectorAll('.page')
+    .forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+const cuisines = ["Japanese","Italian","Chinese","French","Korean","Thai","Spanish","American","Vietnamese"];
+const intents = ["INTJ","INTP","ENTJ","ENTP","INFJ","INFP","ENFJ","ENFP","ISTJ","ISFJ","ESTJ","ESFJ","ISTP","ISFP","ESTP","ESFP"];
+
+let userPrefs = [];
+let userIntent = "";
+
+cuisines.forEach(c => {
+  let el = document.createElement('div');
+  el.className = 'tag';
+  el.innerText = c;
+  el.onclick = () => {
+    el.classList.toggle('selected');
+    if(userPrefs.includes(c)) {
+      userPrefs = userPrefs.filter(i => i !== c);
+    } else {
+      userPrefs.push(c);
+    }
+  };
+  tagContainer.appendChild(el);
+});
+
+intents.forEach(i => {
+  let el = document.createElement('div');
+  el.className = 'tag';
+  el.innerText = i;
+  el.onclick = () => {
+    document.querySelectorAll('#intentContainer .tag')
+      .forEach(t => t.classList.remove('selected'));
+    el.classList.add('selected');
+    userIntent = i;
+  };
+  intentContainer.appendChild(el);
+});
+
+const people = [
+  {
+    name: "Chiharu",
+    food: ["Japanese","Thai","Italian"],
+    intent: "INTP",
+    trust: "ID Verified",
+    bio: "Always trying new flavors",
+    img:"Images/Chiharu.jpg"
+  },
+  {  
+    name: "Oharu",
+    food: ["Japanese","French","Spanish"],
+    intent: "INFP",
+    trust: "ID Verified",
+    bio: "If you also enjoy sushi and Ratatouille, then we'll be good friends",
+    img: "Images/Oharu.jpg"
+  },
+  {
+    name: "Jeffery",
+    food: ["Chinese","Korean","Vietnamese"],
+    intent: "INTJ",
+    trust: "ID Verified",
+    bio: "Dining out is a way of loving yourself",
+    img: "Images/Jeffery.jpg"
+  },
+  {
+    name: "Yvonne",
+    food: ["Italian","French","American"],
+    intent: "ENTP",
+    trust: "ID Verified",
+    bio: "ASAP means Aperol Spritz and Pasta",
+    img: "Images/Yvonne.JPG"
+  },
+  {
+    name: "Summer",
+    food: ["Korean","Thai","Japanese"],
+    intent: "ENFP",
+    trust: "ID Verified",
+    bio: "Food Hunters",
+    img: "Images/Summer.jpg"
+  },
+   {
+    name: "Sofia",
+    food: ["Spanish","Thai","Korean"],
+    intent: "ENTJ",
+    trust: "ID Verified",
+    bio: "Pasta lover, wine taster",
+    img: "Images/Sophia.JPG"
+  },
+  {
+    name: "Joey",
+    food: ["Chinese","Vietnamese","Thai"],
+    intent: "ISFP",
+    trust: "ID Verified",
+    bio: "Solo dining is another way to see the world",
+    img: "Images/Joey.jpg"
+  },
+  {
+    name: "Ran",
+    food: ["Japanese","French","Italian"],
+    intent: "ESTP",
+    trust: "ID Verified",
+    bio: "Exploring the world by tasting",
+    img: "Images/Ran.JPG"
+  },
+   {
+    name: "Melody",
+    food: ["Italian","French","Japanese"],
+    intent: "ESFP",
+    trust: "ID Verified",
+    bio: "Instead, I'll start my diet tomorrow",
+    img: "Images/Melody.jpg"
+  },
+  {
+    name: "Melinda",
+    food: ["Korean","Chinese","Spanish"],
+    intent: "INFJ",
+    trust: "ID Verified",
+    bio: "Michelin 3 stars eater",
+    img: "Images/Melinda.jpg"
+  },
+  {
+    name: "Uu",
+    food: ["Japanese","Thai","Italian"],
+    intent: "ENFJ",
+    trust: "ID Verified",
+    bio: "My stomach is as large as the world",
+    img: "Images/Uu.jpg"
+  },
+   {
+    name: "Yilia",
+    food: ["Italian","French","American"],
+    intent: "ISTJ",
+    trust: "ID Verified",
+    bio: "Bon Appetit!",
+    img: "Images/Yilia.JPG"
+  },
+  {
+    name: "James",
+    food: ["Korean","Chinese","Japanese"],
+    intent: "ISFJ",
+    trust: "ID Verified",
+    bio: "Quiet dinner, good conversation",
+    img: "Images/James.jpg"
+  },
+  {
+    name: "Jeanne",
+    food: ["Spanish","Vietnamese","Italian"],
+    intent: "ESTJ",
+    trust: "ID Verified",
+    bio: "Solo trip and solo dining",
+    img: "Images/Jeanne.JPG"
+  },
+    {
+    name: "Rita",
+    food: ["Italian","French","Spanish"],
+    intent: "ESFJ",
+    trust: "ID Verified",
+    bio: "Future Chief exploring the career pathway",
+    img: "Images/Rita.JPG"
+  },
+  {
+    name: "Tram",
+    food: ["Vietnamese","Chinese","Japanese"],
+    intent: "ISTP",
+    trust: "ID Verified",
+    bio: "My life mentor are Dim sum and fish sauce hotpot",
+    img: "Images/Tram.jpg"
+  },
+];
+
+let currentIndex = 0;
+let currentCard = null;
+let currentPerson = null;
+let matchedPerson = null; 
+
+function startMatch() {
+  if(userPrefs.length === 0) {
+    alert("Please select at least one cuisine");
+    return;
+  }
+  if(!userIntent) {
+    alert("Please select an intent");
+    return;
+  }
+  currentIndex = 0;
+  go('swipe');
+  createCard();
+}
+
+
+function createCard() {
+
+  while(blockedList.includes(people[currentIndex]?.name)){
+    currentIndex++;
+  }
+
+  if(currentIndex >= people.length){
+    alert("No more profiles!");
+    go('landing');
+    return;
+  }
+
+  
+  let p = people[currentIndex];
+  currentPerson = p;
+  
+  // Calculate compatibility
+  let matchCount = p.food.filter(f => userPrefs.includes(f)).length;
+  let intentMatch = (p.intent === userIntent) ? 1 : 0;
+  let score = matchCount + intentMatch;
+  let percent = Math.min(Math.round(score / 3 * 100), 100);
+  
+  let card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <img src="${p.img}">
+    <div class="card-content">
+      <h3>${p.name}</h3>
+      <p>${p.food.join(", ")}</p>
+      <p class="${percent > 50 ? 'match-highlight' : ''}">
+       Compatibility: ${percent}%
+      </p>
+      <p> MBTI: ${p.intent}</p>
+    </div>
+  `;
+  
+  let container = document.getElementById('swipeArea');
+  container.innerHTML = '';
+  container.appendChild(card);
+  currentCard = card;
+}
+
+function swipe(like) {
+  if(!currentPerson) return;
+  
+ 
+let foodMatch = currentPerson.food.some(f => userPrefs.includes(f));
+let isMatch = foodMatch;
+  
+if(like && isMatch) {
+    matchedPerson = currentPerson;  
+    currentCard.classList.add('revealed');
+    
+    setTimeout(() => {
+      document.getElementById('matchImg').src = currentPerson.img;
+      document.getElementById('matchName').innerText = currentPerson.name;
+      document.getElementById('matchBio').innerText = "Bio locked";
+      document.getElementById('trustText').innerText = "Trust Locked";
+      document.getElementById('matchCard').classList.remove('revealed');
+      
+      go('match');
+    }, 400);
+    
+    return;
+  }
+  
+  currentIndex++;
+  createCard();
+}
+
+function unlockTrust() {
+  if(matchedPerson) {
+    currentPerson = matchedPerson; 
+    document.getElementById('matchCard').classList.add('revealed');
+    document.getElementById('matchBio').innerText = currentPerson.bio;
+    document.getElementById('trustText').innerText = `${currentPerson.trust}`;
+    
+    setTimeout(() => {
+      go('request');
+      document.getElementById('reqName').innerHTML = `${currentPerson.name} <span style="font-size:14px;"></span>`;
+    }, 700);
+  }
+}
+
+function acceptChat() {
+  go('chat');
+  document.getElementById('chatName').innerText = currentPerson.name;
+  document.getElementById('chatBox').innerHTML = '<p><em>Start chatting!</em></p>';
+  document.getElementById('msg').value = '';
+}
+
+function rejectChat() {
+  currentIndex++;
+  createCard();
+  go('swipe');
+}
+
+function sendMsg() {
+  let msg = document.getElementById('msg').value.trim();
+  if(!msg) return;
+  
+  let box = document.getElementById('chatBox');
+  box.innerHTML += `<p><b>You:</b> ${msg}</p>`;
+  document.getElementById('msg').value = '';
+  box.scrollTop = box.scrollHeight;
+}
+
+</script>
+
+</body>
+</html>
